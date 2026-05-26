@@ -3,7 +3,7 @@
 # version so regressions surface here before they ship.
 #
 # The user-facing template lives at examples/repo-health/workflow.yml and
-# pins @v0.1.0.
+# pins @v0.1.1.
 
 name: Demo — repo health (facebook/react)
 

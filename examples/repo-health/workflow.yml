@@ -48,7 +48,7 @@ jobs:
             echo "__EOF__"
           } >> "$GITHUB_OUTPUT"
 
-      - uses: usestreamboard/streamboard-push-action@v0.1.0
+      - uses: usestreamboard/streamboard-push-action@v0.1.1
         with:
           id: ${{ vars.STREAMBOARD_ID }}
           state: ${{ steps.collect.outputs.state }}

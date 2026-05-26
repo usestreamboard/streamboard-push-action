@@ -14,7 +14,7 @@ pushes them to a live streamboard. Live demo (tracks `facebook/react`):
 ## Quick start
 
 ```yaml
-- uses: usestreamboard/streamboard-push-action@v0.1.0
+- uses: usestreamboard/streamboard-push-action@v0.1.1
   with:
     id: brd_abc123
     state: |
@@ -67,7 +67,7 @@ The common case — CI computes metrics, then pushes:
       '{kpis: {tests: {value: $passed, delta: ("-" + $failed)}}}')
     echo "state=$state" >> "$GITHUB_OUTPUT"
 
-- uses: usestreamboard/streamboard-push-action@v0.1.0
+- uses: usestreamboard/streamboard-push-action@v0.1.1
   with:
     id: brd_abc123
     state: ${{ steps.metrics.outputs.state }}
@@ -84,7 +84,7 @@ strategy:
       - { id: brd_prod, secret: STREAMBOARD_TOKEN_PROD }
       - { id: brd_staging, secret: STREAMBOARD_TOKEN_STAGING }
 steps:
-  - uses: usestreamboard/streamboard-push-action@v0.1.0
+  - uses: usestreamboard/streamboard-push-action@v0.1.1
     with:
       id: ${{ matrix.board.id }}
       state: ${{ steps.collect.outputs.state }}
@@ -100,7 +100,7 @@ If your state lives in a checked-in or generated file, read it in a prior step:
 - id: read
   run: echo "json=$(jq -c . metrics.json)" >> "$GITHUB_OUTPUT"
 
-- uses: usestreamboard/streamboard-push-action@v0.1.0
+- uses: usestreamboard/streamboard-push-action@v0.1.1
   with:
     id: brd_abc123
     state: ${{ steps.read.outputs.json }}
@@ -138,7 +138,7 @@ Each example is copy-pasteable: drop the workflow file into your repo's
 The action is pre-1.0 — the input surface may still change between minors. Pin
 exact while it stabilises:
 
-- `@v0.1.0` — pinned exact. **Recommended for pre-1.0.**
+- `@v0.1.1` — pinned exact. **Recommended for pre-1.0.**
 - `@v0` — floating, tracks the latest 0.x release. Convenient but minors can
   break inputs while pre-1.0.
 
