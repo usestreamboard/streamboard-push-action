@@ -8,7 +8,7 @@ structured error output for you.
 ## Quick start
 
 ```yaml
-- uses: usestreamboard/streamboard-push-action@v1
+- uses: usestreamboard/streamboard-push-action@v0.1.0
   with:
     id: brd_abc123
     state: |
@@ -61,7 +61,7 @@ The common case — CI computes metrics, then pushes:
       '{kpis: {tests: {value: $passed, delta: ("-" + $failed)}}}')
     echo "state=$state" >> "$GITHUB_OUTPUT"
 
-- uses: usestreamboard/streamboard-push-action@v1
+- uses: usestreamboard/streamboard-push-action@v0.1.0
   with:
     id: brd_abc123
     state: ${{ steps.metrics.outputs.state }}
@@ -78,7 +78,7 @@ strategy:
       - { id: brd_prod, secret: STREAMBOARD_TOKEN_PROD }
       - { id: brd_staging, secret: STREAMBOARD_TOKEN_STAGING }
 steps:
-  - uses: usestreamboard/streamboard-push-action@v1
+  - uses: usestreamboard/streamboard-push-action@v0.1.0
     with:
       id: ${{ matrix.board.id }}
       state: ${{ steps.collect.outputs.state }}
@@ -94,7 +94,7 @@ If your state lives in a checked-in or generated file, read it in a prior step:
 - id: read
   run: echo "json=$(jq -c . metrics.json)" >> "$GITHUB_OUTPUT"
 
-- uses: usestreamboard/streamboard-push-action@v1
+- uses: usestreamboard/streamboard-push-action@v0.1.0
   with:
     id: brd_abc123
     state: ${{ steps.read.outputs.json }}
@@ -120,11 +120,17 @@ Common `kind` values: `auth`, `not_found`, `payload`, `rate_limit`, `server`,
 
 ## Versioning
 
-- `@v1` — floating major. Latest release in the `v1.x.x` line. **Recommended for most users.**
-- `@v1.2.3` — pinned. Use when you need byte-for-byte reproducibility.
+The action is pre-1.0 — the input surface may still change between minors. Pin
+exact while it stabilises:
 
-The action's `cli-version` input pins the upstream CLI version range used per
-run; bumping the action minor advances the default.
+- `@v0.1.0` — pinned exact. **Recommended for pre-1.0.**
+- `@v0` — floating, tracks the latest 0.x release. Convenient but minors can
+  break inputs while pre-1.0.
+
+Once `v1.0.0` lands, `@v1` becomes the floating-major recommendation.
+
+The action's `cli-version` input pins the upstream `streamboard` CLI version
+range used per run; bumping the action minor advances its default.
 
 ## License
 
