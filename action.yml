@@ -1,0 +1,70 @@
+name: "Streamboard Push"
+description: "Push live state to a streamboard (KPI tiles, charts, tables)."
+author: "streamboard"
+branding:
+  icon: "trending-up"
+  color: "purple"
+
+inputs:
+  id:
+    description: "Streamboard id (the <id> in /s/<id>)."
+    required: true
+  state:
+    description: "State envelope as a JSON string. Usually wired from a prior step's output."
+    required: true
+  token:
+    description: "Data token (sb_d_...). Defaults to the STREAMBOARD_TOKEN env var on the runner."
+    required: false
+    default: ""
+  base-url:
+    description: "API base URL. Defaults to https://usestreamboard.com."
+    required: false
+    default: ""
+  cli-version:
+    description: "npm version range of the streamboard CLI to run."
+    required: false
+    default: "0.1"
+  retries:
+    description: "Max retries on 429 / 5xx. Default 3. Pass 0 to disable."
+    required: false
+    default: "3"
+
+outputs:
+  updated-at:
+    description: "Server-side wall-clock at write (ms since epoch)."
+    value: ${{ steps.push.outputs.updated-at }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - id: push
+      shell: bash
+      env:
+        # Forward token from input, falling back to caller-set STREAMBOARD_TOKEN.
+        # The CLI's resolveDataToken already accepts either, so we just hand it through.
+        STREAMBOARD_DATA_TOKEN: ${{ inputs.token != '' && inputs.token || env.STREAMBOARD_TOKEN }}
+        STREAMBOARD_API_URL: ${{ inputs.base-url }}
+        STATE_JSON: ${{ inputs.state }}
+        STREAMBOARD_ID: ${{ inputs.id }}
+        CLI_VERSION: ${{ inputs.cli-version }}
+        RETRIES: ${{ inputs.retries }}
+      run: |
+        set -euo pipefail
+
+        if [ -z "${STREAMBOARD_DATA_TOKEN:-}" ]; then
+          echo "::error::No streamboard data token provided. Set the 'token' input or the STREAMBOARD_TOKEN env var." >&2
+          exit 1
+        fi
+
+        # Pipe state via stdin — avoids shell-quoting JSON into --state.
+        out=$(printf '%s' "$STATE_JSON" \
+          | npx -y "streamboard@${CLI_VERSION}" \
+              streamboards push "$STREAMBOARD_ID" \
+              --retries "$RETRIES")
+
+        echo "$out"
+        echo "updated-at=$(printf '%s' "$out" | jq -r '.updatedAt // empty')" >> "$GITHUB_OUTPUT"

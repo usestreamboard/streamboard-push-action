@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    name: Self-test against a public streamboard
+    runs-on: ubuntu-latest
+    if: ${{ vars.SMOKE_STREAMBOARD_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Push to test streamboard
+        id: push
+        uses: ./
+        with:
+          id: ${{ vars.SMOKE_STREAMBOARD_ID }}
+          state: |
+            {
+              "kpis": {
+                "ci_run": {
+                  "value": "${{ github.run_number }}",
+                  "trend": "up"
+                }
+              }
+            }
+        env:
+          STREAMBOARD_TOKEN: ${{ secrets.SMOKE_STREAMBOARD_TOKEN }}
+
+      - name: Assert updated-at is set
+        run: |
+          if [ -z "${{ steps.push.outputs.updated-at }}" ]; then
+            echo "::error::push step produced no updated-at output" >&2
+            exit 1
+          fi
+          echo "Pushed at: ${{ steps.push.outputs.updated-at }}"
+
+  lint:
+    name: action.yml lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate action.yml syntax
+        run: |
+          python3 -c "import yaml, sys; yaml.safe_load(open('action.yml')); print('action.yml: valid YAML')"

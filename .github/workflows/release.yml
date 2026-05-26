@@ -1,0 +1,35 @@
+name: Release
+
+# Moves the floating major tag (e.g. `v1`) to point at the new release whenever
+# a semver tag like `v1.2.3` lands. Lets users pin to `@v1` and pick up minor /
+# patch releases without re-tagging their workflows.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  retag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Move floating major tag
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"            # e.g. v1.2.3
+          stripped="${tag#v}"                 # 1.2.3
+          major="v${stripped%%.*}"            # v1
+          echo "Moving $major -> $tag"
+          git tag -f "$major" "$tag"
+          git push origin "$major" --force
