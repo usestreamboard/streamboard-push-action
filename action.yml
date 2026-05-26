@@ -47,7 +47,9 @@ runs:
         # Forward token from input, falling back to caller-set STREAMBOARD_TOKEN.
         # The CLI's resolveDataToken already accepts either, so we just hand it through.
         STREAMBOARD_DATA_TOKEN: ${{ inputs.token != '' && inputs.token || env.STREAMBOARD_TOKEN }}
-        STREAMBOARD_API_URL: ${{ inputs.base-url }}
+        # Empty string isn't nullish in the CLI's ?? chain, so fall back to
+        # the canonical default explicitly when no override is provided.
+        STREAMBOARD_API_URL: ${{ inputs.base-url != '' && inputs.base-url || 'https://usestreamboard.com' }}
         STATE_JSON: ${{ inputs.state }}
         STREAMBOARD_ID: ${{ inputs.id }}
         CLI_VERSION: ${{ inputs.cli-version }}
