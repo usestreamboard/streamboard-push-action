@@ -1,0 +1,56 @@
+# Drop this file into `.github/workflows/repo-health.yml` of any repository.
+#
+# What it does:
+#   - Runs nightly (03:17 UTC) and on manual dispatch.
+#   - Fetches GitHub data for `facebook/react` (change REPO to track yours).
+#   - Computes SAM history, PR/issue weekly flow, contributors, releases.
+#   - Pushes the state envelope to a streamboard via streamboard-push-action.
+#
+# Setup:
+#   1. Create a streamboard with the spec from examples/repo-health/spec.json
+#      (or copy https://usestreamboard.com/s/2120be1f-6081-48ed-b4c0-d0739357fe65).
+#   2. Mint a data token at /app/s/<id>/tokens.
+#   3. Add it as the repo secret STREAMBOARD_TOKEN.
+#   4. Add the streamboard id as the repo variable STREAMBOARD_ID.
+
+name: Streamboard — repo health
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Repo to track (owner/name)."
+        required: false
+        default: "facebook/react"
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect metrics
+        id: collect
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.event.inputs.repo || 'facebook/react' }}
+        run: |
+          state=$(node examples/repo-health/collect.mjs "$REPO")
+          # Emit as a single-line GH Actions output. `state` is JSON, so a
+          # heredoc-delimited multiline output is the safe escape.
+          {
+            echo "state<<__EOF__"
+            echo "$state"
+            echo "__EOF__"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: usestreamboard/streamboard-push-action@v0.1.0
+        with:
+          id: ${{ vars.STREAMBOARD_ID }}
+          state: ${{ steps.collect.outputs.state }}
+        env:
+          STREAMBOARD_TOKEN: ${{ secrets.STREAMBOARD_TOKEN }}

@@ -5,6 +5,12 @@ Actions workflow. Thin wrapper around the [`streamboard`](https://www.npmjs.com/
 CLI — handles retries (jittered backoff on 429 / 5xx), the 64 KB body cap, and
 structured error output for you.
 
+**See it working:** [`examples/repo-health`](./examples/repo-health) — a full
+GitHub Actions workflow that fetches GitHub data, computes SAM (Stale-Adjusted
+Maintenance), PR/issue throughput, and contributor counts for any repo, and
+pushes them to a live streamboard. Live demo (tracks `facebook/react`):
+[usestreamboard.com/s/2120be1f-6081-48ed-b4c0-d0739357fe65](https://usestreamboard.com/s/2120be1f-6081-48ed-b4c0-d0739357fe65).
+
 ## Quick start
 
 ```yaml
@@ -117,6 +123,15 @@ error to stderr, which appears in the run log:
 
 Common `kind` values: `auth`, `not_found`, `payload`, `rate_limit`, `server`,
 `network`.
+
+## Examples
+
+| Path                                              | What it shows |
+| ------------------------------------------------- | ------------- |
+| [`examples/repo-health`](./examples/repo-health)  | Nightly workflow + 180-line Node script that fetches GitHub data, computes SAM with a 12-month sparkline, weekly PR/issue throughput, top human contributors, and recent releases — then pushes them to a streamboard. Live demo: [usestreamboard.com/s/2120be1f…](https://usestreamboard.com/s/2120be1f-6081-48ed-b4c0-d0739357fe65). |
+
+Each example is copy-pasteable: drop the workflow file into your repo's
+`.github/workflows/`, adapt the script, set the required secret + variable.
 
 ## Versioning
 
